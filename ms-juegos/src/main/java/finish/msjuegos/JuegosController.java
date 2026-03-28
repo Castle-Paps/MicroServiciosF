@@ -1,9 +1,7 @@
 package finish.msjuegos;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -11,13 +9,31 @@ import java.util.List;
 @RequestMapping("/juegos")
 public class JuegosController {
 
-    @GetMapping
-    public List<String> listar() {
-        return List.of("FIFA 25", "Minecraft", "GTA V");
+
+    private final JuegoService juegoService;
+
+    public JuegosController(JuegoService juegoService) {
+        this.juegoService = juegoService;
     }
 
-    @GetMapping("/{id}")
-    public String obtener(@PathVariable int id) {
-        return "Juego con id: " + id;
+    @GetMapping("/listado")
+    public List<Juego> findAll() {
+        return juegoService.findAll();
+    }
+
+    @GetMapping("/solojuego/{id}")
+    public ResponseEntity<Juego> obtener (@PathVariable Long id) {
+        return ResponseEntity.ok(juegoService.obtener(id));
+    }
+
+    @PostMapping("/agregar")
+    public ResponseEntity<Juego> guadar(@RequestBody Juego juego) {
+        return ResponseEntity.ok(juegoService.guardar(juego));
+    }
+
+    @DeleteMapping("/borrar/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        juegoService.Eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

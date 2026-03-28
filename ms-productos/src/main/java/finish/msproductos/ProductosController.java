@@ -1,9 +1,7 @@
 package finish.msproductos;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -11,13 +9,35 @@ import java.util.List;
 @RequestMapping("/productos")
 public class ProductosController {
 
-    @GetMapping
-    public List<String> listar() {
-        return List.of("Laptop", "Mouse", "Teclado");
+    private final ProductoService productoService;
+
+    public ProductosController(ProductoService productoService) {
+        this.productoService = productoService;
     }
 
-    @GetMapping("/{id}")
-    public String obtener(@PathVariable int id) {
-        return "Producto con id: " + id;
+    @GetMapping("/listado")
+    public List<Producto> findAll() {
+        return productoService.listar();
+    }
+
+    @GetMapping("/soproducto/{id}")
+    public ResponseEntity<Producto> obtener(@PathVariable Long id) {
+        return ResponseEntity.ok(productoService.obtener(id));
+    }
+
+    @PostMapping("/agregar")
+    public ResponseEntity<Producto> guardar(@RequestBody Producto producto) {
+        return ResponseEntity.ok(productoService.guardar(producto));
+    }
+
+    @DeleteMapping("/borrar/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        productoService.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/portienda/{tiendaId}")
+    public List<Producto> listarPorTienda(@PathVariable Long tiendaId) {
+        return productoService.listarPorTienda(tiendaId);
     }
 }
